@@ -875,7 +875,7 @@ Plecs {
       Frame         [-10, -10; 10, 10]
       Parameter {
         Variable      "Value"
-        Value         "60"
+        Value         "25"
         Show          off
       }
       Parameter {
@@ -904,7 +904,7 @@ Plecs {
       }
       Parameter {
         Variable      "After"
-        Value         "0.2"
+        Value         "1"
         Show          off
       }
       Parameter {
