@@ -81,8 +81,8 @@ Plecs {
   IncompatibleInitialConditionMsg "2"
   Schematic {
     Location      [0, 24; 1539, 921]
-    ZoomFactor    1.49864
-    SliderPosition [470, 141]
+    ZoomFactor    1.00001
+    SliderPosition [0, 0]
     ShowBrowser   off
     BrowserWidth  100
     Component {
@@ -2495,9 +2495,9 @@ Plecs {
       Name          "IL meas."
       Show          on
       Position      [915, 185]
-      Direction     left
+      Direction     right
       Flipped       off
-      LabelPosition south
+      LabelPosition north
     }
     Component {
       Type          Voltmeter
@@ -2535,7 +2535,7 @@ Plecs {
         Direction     right
       }
       Schematic {
-        Location      [415, 55; 1054, 267]
+        Location      [415, 55; 1054, 281]
         ZoomFactor    1
         SliderPosition [0, 0]
         ShowBrowser   off
@@ -2588,7 +2588,7 @@ Plecs {
           LabelPosition south
           Parameter {
             Variable      "DialogGeometry"
-            Value         "[2279 267 1228 823]"
+            Value         "[307 88 1228 823]"
             Show          off
           }
           Parameter {
@@ -2822,7 +2822,7 @@ Plecs {
           Type          Output
           Name          "D"
           Show          on
-          Position      [455, 45]
+          Position      [470, 45]
           Direction     right
           Flipped       off
           LabelPosition south
@@ -3016,13 +3016,6 @@ Plecs {
         }
         Connection {
           Type          Signal
-          SrcComponent  "Sum1"
-          SrcTerminal   1
-          DstComponent  "D"
-          DstTerminal   1
-        }
-        Connection {
-          Type          Signal
           SrcComponent  "Sum"
           SrcTerminal   1
           Points        [375, 80]
@@ -3036,6 +3029,13 @@ Plecs {
           Points        [325, 55; 325, 45]
           DstComponent  "Sum1"
           DstTerminal   2
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "Sum1"
+          SrcTerminal   1
+          DstComponent  "D"
+          DstTerminal   1
         }
       }
     }
@@ -3388,7 +3388,7 @@ Plecs {
       Type          Subsystem
       Name          "V and I controllers"
       Show          on
-      Position      [655, 420]
+      Position      [685, 420]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -3421,8 +3421,8 @@ Plecs {
         Direction     left
       }
       Schematic {
-        Location      [804, 307; 1920, 817]
-        ZoomFactor    1
+        Location      [174, 267; 1290, 777]
+        ZoomFactor    1.30957
         SliderPosition [0, 0]
         ShowBrowser   off
         BrowserWidth  100
@@ -3430,7 +3430,7 @@ Plecs {
           Type          Input
           Name          "Vpv_ref"
           Show          on
-          Position      [50, 100]
+          Position      [25, 100]
           Direction     right
           Flipped       off
           LabelPosition south
@@ -3487,7 +3487,7 @@ Plecs {
           Type          Input
           Name          "iL"
           Show          on
-          Position      [505, 160]
+          Position      [360, 160]
           Direction     right
           Flipped       off
           LabelPosition south
@@ -3554,12 +3554,12 @@ Plecs {
           }
           Parameter {
             Variable      "kp"
-            Value         "1"
+            Value         "0.0857"
             Show          off
           }
           Parameter {
             Variable      "ki"
-            Value         "1"
+            Value         "217.6"
             Show          off
           }
           Parameter {
@@ -3599,12 +3599,12 @@ Plecs {
           }
           Parameter {
             Variable      "up_limit"
-            Value         "inf"
+            Value         "20"
             Show          off
           }
           Parameter {
             Variable      "low_limit"
-            Value         "-inf"
+            Value         "-20"
             Show          off
           }
           Parameter {
@@ -3708,10 +3708,155 @@ Plecs {
           }
         }
         Component {
+          Type          Step
+          Name          "iL_ref_test"
+          Show          on
+          Position      [420, 50]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "Time"
+            Value         "0.3"
+            Show          off
+          }
+          Parameter {
+            Variable      "Before"
+            Value         "-10"
+            Show          off
+          }
+          Parameter {
+            Variable      "After"
+            Value         "-5"
+            Show          off
+          }
+          Parameter {
+            Variable      "DataType"
+            Value         "10"
+            Show          off
+          }
+        }
+        Component {
+          Type          Scope
+          Name          "Scope"
+          Show          on
+          Position      [625, 195]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Frame         [-15, -15; 15, 15]
+          Location      [448, 216; 798, 447]
+          State         "AAAA/wAAAAD9AAAAAgAAAAEAAAAAAAAAAPwCAAAAA/sAAAAQAFoAb"
+"wBvAG0AQQByAGUAYQAAAAAA/////wAAADAA////+wAAABQAUwBhAHYAZQBkAFYAaQBlAHcAcwAAAA"
+"AA/////wAAAGIA////+wAAAAwAVAByAGEAYwBlAHMAAAAAAP////8AAABiAP///wAAAAMAAAAAAAA"
+"AAPwBAAAAAfsAAAAUAEQAYQB0AGEAVwBpAGQAZwBlAHQAAAAAAP////8AAABEAP///wAAAV4AAADI"
+"AAAABAAAAAQAAAAIAAAACPwAAAABAAAAAgAAAAEAAAAOAFQAbwBvAGwAQgBhAHIBAAAAAP////8AA"
+"AAAAAAAAA=="
+          SavedViews    "AAAAAgAAAAA="
+          HeaderState   "{\"DefaultSecSize\":0,\"FirstSecSize\":194,\"Labels\""
+":[],\"VisualIdxs\":[]}"
+          PlotPalettes  "AAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          Axes          "1"
+          TimeRange     "0.0"
+          ScrollingMode "1"
+          SingleTimeAxis "1"
+          Open          "0"
+          Ts            "-1"
+          SampleLimit   "0"
+          XAxisLabel    "Time / s"
+          ShowLegend    "1"
+          Axis {
+            Name          ""
+            AutoScale     1
+            MinValue      0
+            MaxValue      1
+            Signals       {}
+            SignalTypes   [ ]
+            Untangle      0
+            KeepBaseline  off
+            BaselineValue 0
+          }
+          Fourier {
+            SingleXAxis       on
+            AxisLabel         "Frequency / Hz"
+            Scaling           0
+            PhaseDisplay      0
+            ShowFourierLegend off
+            Axis {
+              Name          ""
+              AutoScale     1
+              MinValue      0
+              MaxValue      1
+              Signals       {}
+              Untangle      0
+              KeepBaseline  off
+              BaselineValue 0
+            }
+          }
+        }
+        Component {
+          Type          Scope
+          Name          "Scope1"
+          Show          on
+          Position      [485, 225]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Frame         [-15, -15; 15, 15]
+          Location      [448, 216; 798, 447]
+          State         "AAAA/wAAAAD9AAAAAgAAAAEAAAAAAAAAAPwCAAAAA/sAAAAQAFoAb"
+"wBvAG0AQQByAGUAYQAAAAAA/////wAAADAA////+wAAABQAUwBhAHYAZQBkAFYAaQBlAHcAcwAAAA"
+"AA/////wAAAGIA////+wAAAAwAVAByAGEAYwBlAHMAAAAAAP////8AAABiAP///wAAAAMAAAAAAAA"
+"AAPwBAAAAAfsAAAAUAEQAYQB0AGEAVwBpAGQAZwBlAHQAAAAAAP////8AAABEAP///wAAAV4AAADI"
+"AAAABAAAAAQAAAAIAAAACPwAAAABAAAAAgAAAAEAAAAOAFQAbwBvAGwAQgBhAHIBAAAAAP////8AA"
+"AAAAAAAAA=="
+          SavedViews    "AAAAAgAAAAA="
+          HeaderState   "{\"DefaultSecSize\":0,\"FirstSecSize\":114,\"Labels\""
+":[],\"VisualIdxs\":[]}"
+          PlotPalettes  "AAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          Axes          "1"
+          TimeRange     "0.0"
+          ScrollingMode "1"
+          SingleTimeAxis "1"
+          Open          "0"
+          Ts            "-1"
+          SampleLimit   "0"
+          XAxisLabel    "Time / s"
+          ShowLegend    "1"
+          Axis {
+            Name          ""
+            AutoScale     1
+            MinValue      0
+            MaxValue      1
+            Signals       {}
+            SignalTypes   [ ]
+            Untangle      0
+            KeepBaseline  off
+            BaselineValue 0
+          }
+          Fourier {
+            SingleXAxis       on
+            AxisLabel         "Frequency / Hz"
+            Scaling           0
+            PhaseDisplay      0
+            ShowFourierLegend off
+            Axis {
+              Name          ""
+              AutoScale     1
+              MinValue      0
+              MaxValue      1
+              Signals       {}
+              Untangle      0
+              KeepBaseline  off
+              BaselineValue 0
+            }
+          }
+        }
+        Component {
           Type          Reference
           SrcComponent  "Components/Control/Continuous/Continuous PID\\nContro"
 "ller"
-          Name          "I Controller"
+          Name          "V Controller1"
           Show          on
           Position      [635, 100]
           Direction     up
@@ -3730,12 +3875,12 @@ Plecs {
           }
           Parameter {
             Variable      "kp"
-            Value         "1"
+            Value         "0.0365"
             Show          off
           }
           Parameter {
             Variable      "ki"
-            Value         "1"
+            Value         "1349"
             Show          off
           }
           Parameter {
@@ -3775,12 +3920,12 @@ Plecs {
           }
           Parameter {
             Variable      "up_limit"
-            Value         "inf"
+            Value         "1"
             Show          off
           }
           Parameter {
             Variable      "low_limit"
-            Value         "-inf"
+            Value         "0"
             Show          off
           }
           Parameter {
@@ -3855,26 +4000,75 @@ Plecs {
           }
         }
         Component {
-          Type          Step
-          Name          "iL_ref_test"
+          Type          Scope
+          Name          "Scope2"
           Show          on
-          Position      [375, 140]
+          Position      [605, 35]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Frame         [-15, -15; 15, 15]
+          Location      [448, 216; 798, 447]
+          State         "AAAA/wAAAAD9AAAAAgAAAAEAAAAAAAAAAPwCAAAAA/sAAAAQAFoAb"
+"wBvAG0AQQByAGUAYQAAAAAA/////wAAADAA////+wAAABQAUwBhAHYAZQBkAFYAaQBlAHcAcwAAAA"
+"AA/////wAAAGIA////+wAAAAwAVAByAGEAYwBlAHMAAAAAAP////8AAABiAP///wAAAAMAAAAAAAA"
+"AAPwBAAAAAfsAAAAUAEQAYQB0AGEAVwBpAGQAZwBlAHQAAAAAAP////8AAABEAP///wAAAV4AAADI"
+"AAAABAAAAAQAAAAIAAAACPwAAAABAAAAAgAAAAEAAAAOAFQAbwBvAGwAQgBhAHIBAAAAAP////8AA"
+"AAAAAAAAA=="
+          SavedViews    "AAAAAgAAAAA="
+          HeaderState   "{\"DefaultSecSize\":0,\"FirstSecSize\":94,\"Labels\":"
+"[],\"VisualIdxs\":[]}"
+          PlotPalettes  "AAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          Axes          "1"
+          TimeRange     "0.0"
+          ScrollingMode "1"
+          SingleTimeAxis "1"
+          Open          "0"
+          Ts            "-1"
+          SampleLimit   "0"
+          XAxisLabel    "Time / s"
+          ShowLegend    "1"
+          Axis {
+            Name          ""
+            AutoScale     1
+            MinValue      0
+            MaxValue      1
+            Signals       {}
+            SignalTypes   [ ]
+            Untangle      0
+            KeepBaseline  off
+            BaselineValue 0
+          }
+          Fourier {
+            SingleXAxis       on
+            AxisLabel         "Frequency / Hz"
+            Scaling           0
+            PhaseDisplay      0
+            ShowFourierLegend off
+            Axis {
+              Name          ""
+              AutoScale     1
+              MinValue      0
+              MaxValue      1
+              Signals       {}
+              Untangle      0
+              KeepBaseline  off
+              BaselineValue 0
+            }
+          }
+        }
+        Component {
+          Type          Constant
+          Name          "Constant"
+          Show          on
+          Position      [70, 100]
           Direction     right
           Flipped       off
           LabelPosition south
+          Frame         [-10, -10; 10, 10]
           Parameter {
-            Variable      "Time"
-            Value         "0.3"
-            Show          off
-          }
-          Parameter {
-            Variable      "Before"
-            Value         "400"
-            Show          off
-          }
-          Parameter {
-            Variable      "After"
-            Value         "380"
+            Variable      "Value"
+            Value         "550"
             Show          off
           }
           Parameter {
@@ -3885,38 +4079,9 @@ Plecs {
         }
         Connection {
           Type          Signal
-          SrcComponent  "Vpv_ref"
-          SrcTerminal   1
-          DstComponent  "Sum"
-          DstTerminal   2
-        }
-        Connection {
-          Type          Signal
           SrcComponent  "Sum"
           SrcTerminal   1
           DstComponent  "V Controller"
-          DstTerminal   1
-        }
-        Connection {
-          Type          Signal
-          SrcComponent  "V Controller"
-          SrcTerminal   2
-          DstComponent  "Sum1"
-          DstTerminal   2
-        }
-        Connection {
-          Type          Signal
-          SrcComponent  "iL"
-          SrcTerminal   1
-          Points        [540, 160]
-          DstComponent  "Sum1"
-          DstTerminal   3
-        }
-        Connection {
-          Type          Signal
-          SrcComponent  "Sum1"
-          SrcTerminal   1
-          DstComponent  "I Controller"
           DstTerminal   1
         }
         Connection {
@@ -3929,14 +4094,65 @@ Plecs {
         }
         Connection {
           Type          Signal
-          SrcComponent  "I Controller"
+          SrcComponent  "V Controller1"
           SrcTerminal   2
           DstComponent  "D"
           DstTerminal   1
         }
+        Connection {
+          Type          Signal
+          SrcComponent  "iL"
+          SrcTerminal   1
+          Points        [540, 160]
+          Branch {
+            DstComponent  "Sum1"
+            DstTerminal   3
+          }
+          Branch {
+            Points        [540, 195]
+            DstComponent  "Scope"
+            DstTerminal   1
+          }
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "Sum1"
+          SrcTerminal   1
+          Points        [570, 100]
+          Branch {
+            DstComponent  "V Controller1"
+            DstTerminal   1
+          }
+          Branch {
+            Points        [570, 35]
+            DstComponent  "Scope2"
+            DstTerminal   1
+          }
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "Constant"
+          SrcTerminal   1
+          DstComponent  "Sum"
+          DstTerminal   2
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "V Controller"
+          SrcTerminal   2
+          Points        [455, 100]
+          Branch {
+            DstComponent  "Sum1"
+            DstTerminal   2
+          }
+          Branch {
+            DstComponent  "Scope1"
+            DstTerminal   1
+          }
+        }
         Annotation {
           Name          "<html><body>\n<p>iL_ref</p></body></html>"
-          Position      [315, 90]
+          Position      [335, 80]
         } 
       }
     }
@@ -4111,10 +4327,10 @@ Plecs {
       Type          Goto
       Name          "Goto6"
       Show          off
-      Position      [915, 150]
-      Direction     up
+      Position      [915, 215]
+      Direction     down
       Flipped       off
-      LabelPosition east
+      LabelPosition west
       Parameter {
         Variable      "Tag"
         Value         "iL"
@@ -4224,8 +4440,8 @@ Plecs {
       Location      [0, 24; 1539, 943]
       State         "AAAA/wAAAAD9AAAAAgAAAAEAAAAAAAAAAPwCAAAAA/sAAAAQAFoAbwBvA"
 "G0AQQByAGUAYQAAAAAA/////wAAAFgA////+wAAABQAUwBhAHYAZQBkAFYAaQBlAHcAcwAAAAAA//"
-"///wAAAGIA////+wAAAAwAVAByAGEAYwBlAHMAAAAAAP////8AAABiAP///wAAAAMAAAYDAAAAY/w"
-"BAAAAAfsAAAAUAEQAYQB0AGEAVwBpAGQAZwBlAHQBAAAAAAAABgMAAABEAP///wAABgMAAAMPAAAA"
+"///wAAAGIA////+wAAAAwAVAByAGEAYwBlAHMAAAAAAP////8AAABiAP///wAAAAMAAAYDAAAAYPw"
+"BAAAAAfsAAAAUAEQAYQB0AGEAVwBpAGQAZwBlAHQBAAAAAAAABgMAAABEAP///wAABgMAAAMSAAAA"
 "BAAAAAQAAAAIAAAACPwAAAABAAAAAgAAAAEAAAAOAFQAbwBvAGwAQgBhAHIBAAAAAP////8AAAAAA"
 "AAAAA=="
       SavedViews    "AAAAAgAAAAA="
@@ -4237,7 +4453,7 @@ Plecs {
       TimeRange     "0"
       ScrollingMode "1"
       SingleTimeAxis "1"
-      Open          "1"
+      Open          "0"
       Ts            "-1"
       SampleLimit   "0"
       XAxisLabel    "Time / s"
@@ -4783,7 +4999,7 @@ Plecs {
       Frame         [-10, -10; 10, 10]
       Parameter {
         Variable      "Value"
-        Value         "709.3"
+        Value         "580"
         Show          off
       }
       Parameter {
@@ -4816,7 +5032,7 @@ Plecs {
       Type          Scope
       Name          "Scope2"
       Show          on
-      Position      [845, 485]
+      Position      [885, 475]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -4829,14 +5045,14 @@ Plecs {
 "BAAAAAQAAAAIAAAACPwAAAABAAAAAgAAAAEAAAAOAFQAbwBvAGwAQgBhAHIBAAAAAP////8AAAAAA"
 "AAAAA=="
       SavedViews    "AAAAAgAAAAA="
-      HeaderState   "{\"DefaultSecSize\":0,\"FirstSecSize\":88,\"Labels\":[],"
+      HeaderState   "{\"DefaultSecSize\":0,\"FirstSecSize\":131,\"Labels\":[],"
 "\"VisualIdxs\":[]}"
       PlotPalettes  "AAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       Axes          "1"
       TimeRange     "0.0"
       ScrollingMode "1"
       SingleTimeAxis "1"
-      Open          "1"
+      Open          "0"
       Ts            "-1"
       SampleLimit   "0"
       XAxisLabel    "Time / s"
@@ -4941,45 +5157,46 @@ Plecs {
     }
     Connection {
       Type          Wire
-      SrcComponent  "PV_Villalva"
+      SrcComponent  "S2"
       SrcTerminal   2
-      Points        [550, 340; 610, 340]
+      Points        [1125, 340]
       Branch {
-        Points        [770, 340]
+        Points        [855, 340]
         Branch {
-          Points        [855, 340]
+          Points        [770, 340]
           Branch {
-            Points        [1125, 340]
+            DstComponent  "Vpv meas."
+            DstTerminal   2
+          }
+          Branch {
+            Points        [610, 340]
             Branch {
-              DstComponent  "S2"
+              Points        [550, 340]
+              DstComponent  "PV_Villalva"
               DstTerminal   2
             }
             Branch {
-              Points        [1205, 340]
-              Branch {
-                Points        [1285, 340]
-                DstComponent  "Vb"
-                DstTerminal   2
-              }
-              Branch {
-                DstComponent  "Vb meas."
-                DstTerminal   2
-              }
+              DstComponent  "PV_Villalva1"
+              DstTerminal   2
             }
-          }
-          Branch {
-            DstComponent  "C"
-            DstTerminal   2
           }
         }
         Branch {
-          DstComponent  "Vpv meas."
+          DstComponent  "C"
           DstTerminal   2
         }
       }
       Branch {
-        DstComponent  "PV_Villalva1"
-        DstTerminal   2
+        Points        [1205, 340]
+        Branch {
+          Points        [1285, 340]
+          DstComponent  "Vb"
+          DstTerminal   2
+        }
+        Branch {
+          DstComponent  "Vb meas."
+          DstTerminal   2
+        }
       }
     }
     Connection {
@@ -5030,7 +5247,7 @@ Plecs {
         }
         Branch {
           DstComponent  "IL meas."
-          DstTerminal   1
+          DstTerminal   2
         }
       }
     }
@@ -5095,7 +5312,7 @@ Plecs {
     Connection {
       Type          Wire
       SrcComponent  "IL meas."
-      SrcTerminal   2
+      SrcTerminal   1
       DstComponent  "L"
       DstTerminal   2
     }
@@ -5127,20 +5344,6 @@ Plecs {
       SrcTerminal   1
       DstComponent  "D1"
       DstTerminal   1
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "D1"
-      SrcTerminal   2
-      Points        [550, 185; 610, 185]
-      Branch {
-        DstComponent  "Ipv meas"
-        DstTerminal   1
-      }
-      Branch {
-        DstComponent  "D2"
-        DstTerminal   2
-      }
     }
     Connection {
       Type          Wire
@@ -5252,13 +5455,6 @@ Plecs {
     }
     Connection {
       Type          Signal
-      SrcComponent  "IL meas."
-      SrcTerminal   3
-      DstComponent  "Goto6"
-      DstTerminal   1
-    }
-    Connection {
-      Type          Signal
       SrcComponent  "Constant"
       SrcTerminal   1
       DstComponent  "Vs_ref to D"
@@ -5273,16 +5469,37 @@ Plecs {
       DstTerminal   3
     }
     Connection {
-      Type          Signal
-      SrcComponent  "Vs_ref to D"
+      Type          Wire
+      SrcComponent  "D1"
       SrcTerminal   2
-      Points        [795, 610]
+      Points        [550, 185; 610, 185]
       Branch {
+        DstComponent  "D2"
+        DstTerminal   2
+      }
+      Branch {
+        DstComponent  "Ipv meas"
+        DstTerminal   1
+      }
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "IL meas."
+      SrcTerminal   3
+      DstComponent  "Goto6"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "V and I controllers"
+      SrcTerminal   2
+      Points        [785, 420; 785, 475]
+      Branch {
+        Points        [785, 610]
         DstComponent  "PWM Modulator"
         DstTerminal   1
       }
       Branch {
-        Points        [795, 485]
         DstComponent  "Scope2"
         DstTerminal   1
       }
