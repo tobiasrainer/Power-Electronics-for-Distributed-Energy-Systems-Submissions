@@ -45,19 +45,18 @@ ylabel('Current $I_\mathrm{pv}$ (A)', 'Interpreter', 'latex', 'FontSize', fs+2);
 
 %% Eval max power
 [Pmpp1, idx1] = max(P_pv1);        % MPP power and its index
-Vmpp1 = V_pv1(idx1);
-Voc1 = max(V_pv1(I_pv1 > 1e-3*max(I_pv1)));
-
+Vmpp1 = V_pv1(idx1)
+Voc1 = max(V_pv1(I_pv1 > 1e-3*max(I_pv1)))
 Vdc = 800;
 
 fs = 70e3;
 
-L = Vmpp1^2/(Pmpp1 * fs * 0.2)*(1 - Vmpp1/Vdc);
+L = Vmpp1^2/(Pmpp1 * fs * 0.2)*(1 - Vmpp1/Vdc)
 
 il_avg = Pmpp1/Vmpp1;
 
 Ploss = 0.001 * Pmpp1;
-R = Ploss/il_avg^2;
+R = Ploss/il_avg^2
 
 D = 0.5;                                    % worst case for n = 3 (D of S1)
 n = 3;                                      % first harmonic above 150 kHz

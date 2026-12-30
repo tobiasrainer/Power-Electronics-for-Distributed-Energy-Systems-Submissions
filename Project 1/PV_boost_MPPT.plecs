@@ -81,8 +81,8 @@ Plecs {
   IncompatibleInitialConditionMsg "2"
   Schematic {
     Location      [0, 24; 1539, 921]
-    ZoomFactor    1.00001
-    SliderPosition [0, 0]
+    ZoomFactor    1.30959
+    SliderPosition [180, 12]
     ShowBrowser   off
     BrowserWidth  100
     Component {
@@ -894,7 +894,7 @@ Plecs {
       LabelPosition south
       Parameter {
         Variable      "Time"
-        Value         "0.5"
+        Value         "1"
         Show          off
       }
       Parameter {
@@ -949,7 +949,7 @@ Plecs {
         Direction     right
       }
       Schematic {
-        Location      [213, 439; 470, 651]
+        Location      [213, 439; 493, 665]
         ZoomFactor    1
         SliderPosition [6, 0]
         ShowBrowser   off
@@ -1233,11 +1233,11 @@ Plecs {
       Direction     up
       Flipped       off
       LabelPosition south
-      Location      [1214, 397; 1920, 1120]
+      Location      [132, 153; 838, 876]
       State         "AAAA/wAAAAD9AAAAAgAAAAEAAAAAAAAAAPwCAAAAAvsAAAAQAFoAbwBvA"
-"G0AQQByAGUAYQAAAAAA/////wAAADQA////+wAAABQAUwBhAHYAZQBkAFYAaQBlAHcAcwAAAAAA//"
-"///wAAAGYA////AAAAAwAAAAAAAAAA/AEAAAAB+wAAABIAVABpAG0AZQBSAGEAbgBnAGUAAAAAAP/"
-"///8AAAB4AP///wAAAsIAAAK4AAAABAAAAAQAAAAIAAAACPwAAAABAAAAAgAAAAEAAAAOAFQAbwBv"
+"G0AQQByAGUAYQAAAAAA/////wAAADAA////+wAAABQAUwBhAHYAZQBkAFYAaQBlAHcAcwAAAAAA//"
+"///wAAAGIA////AAAAAwAAAAAAAAAA/AEAAAAB+wAAABIAVABpAG0AZQBSAGEAbgBnAGUAAAAAAP/"
+"///8AAAB4AP///wAAAsIAAAK0AAAABAAAAAQAAAAIAAAACPwAAAABAAAAAgAAAAEAAAAOAFQAbwBv"
 "AGwAQgBhAHIBAAAAAP////8AAAAAAAAAAA=="
       SavedViews    "AAAAAgAAAAA="
       HeaderState   ""
@@ -1349,9 +1349,9 @@ Plecs {
       LabelPosition south
       Location      [317, 246; 1023, 881]
       State         "AAAA/wAAAAD9AAAAAgAAAAEAAAAAAAAAAPwCAAAAAvsAAAAQAFoAbwBvA"
-"G0AQQByAGUAYQAAAAAA/////wAAADQA////+wAAABQAUwBhAHYAZQBkAFYAaQBlAHcAcwAAAAAA//"
-"///wAAAGYA////AAAAAwAAAAAAAAAA/AEAAAAB+wAAABIAVABpAG0AZQBSAGEAbgBnAGUAAAAAAP/"
-"///8AAAB4AP///wAAAsIAAAJgAAAABAAAAAQAAAAIAAAACPwAAAABAAAAAgAAAAEAAAAOAFQAbwBv"
+"G0AQQByAGUAYQAAAAAA/////wAAADAA////+wAAABQAUwBhAHYAZQBkAFYAaQBlAHcAcwAAAAAA//"
+"///wAAAGIA////AAAAAwAAAAAAAAAA/AEAAAAB+wAAABIAVABpAG0AZQBSAGEAbgBnAGUAAAAAAP/"
+"///8AAAB4AP///wAAAsIAAAJcAAAABAAAAAQAAAAIAAAACPwAAAABAAAAAgAAAAEAAAAOAFQAbwBv"
 "AGwAQgBhAHIBAAAAAP////8AAAAAAAAAAA=="
       SavedViews    "AAAAAgAAAAA="
       HeaderState   ""
@@ -2588,7 +2588,7 @@ Plecs {
           LabelPosition south
           Parameter {
             Variable      "DialogGeometry"
-            Value         "[307 88 1228 823]"
+            Value         "[134 88 1228 823]"
             Show          off
           }
           Parameter {
@@ -2670,6 +2670,13 @@ Plecs {
             Variable      "OutputFcn"
             Value         "#include\t<math.h>\n"
 "\n"
+"// ---- Settings ----\n"
+"#define ADAPTIVE   1        // 1 = variable step, 0 = fixed step DeltaVref\n"
+"#define STEP_MAX   8.0      // largest step in adaptive mode (V)\n"
+"#define VREF_MIN   300.0    // lower limit of the reference (V)\n"
+"#define VREF_MAX   700.0    // upper limit, below Voc and Vb (V)\n"
+"#define JUMP       0.15     // relative power jump = irradiance changed\n"
+"\n"
 "// PV voltage and current\n"
 "double Vpv;\n"
 "double Ipv;\n"
@@ -2680,11 +2687,16 @@ Plecs {
 "\n"
 "// New and old voltage reference \n"
 "static double Vref=400;\n"
-"static double VpvOld;\n"
+"static double VpvOld=0;\n"
 "\n"
 "// Voltage variation\n"
 "static double DeltaVref = 1.5;\n"
 "\n"
+"// Search direction: +1 = increase Vref, -1 = decrease Vref\n"
+"static double dir = 1;\n"
+"\n"
+"// Helper variables\n"
+"double dP, dV, step, slope;\n"
 "\n"
 "/******* insert MPPT code here ******/\n"
 "\n"
@@ -2694,8 +2706,38 @@ Plecs {
 "\n"
 "power = Vpv*Ipv;\n"
 "\n"
-"//!!! Continue here!!!\n"
+"dP = power - powerOld;\n"
+"dV = Vpv - VpvOld;\n"
 "\n"
+"if (fabs(dP) > JUMP*powerOld)\n"
+"{\n"
+"    // Irradiance jumped (or first sample): this power change was not\n"
+"    // caused by our own step, so hold Vref and only store new values\n"
+"}\n"
+"else\n"
+"{\n"
+"    // Perturb and Observe: power fell -> wrong way, turn around\n"
+"    if (dP < 0)\n"
+"        dir = -dir;\n"
+"\n"
+"    // Step size\n"
+"    step = DeltaVref;\n"
+"    if (ADAPTIVE && fabs(dV) > 0.1 && power > 1.0)\n"
+"    {\n"
+"        // normalised slope of the P-V curve:\n"
+"        // about 1 far left of the MPP, 0 at the MPP\n"
+"        slope = fabs(dP/dV) * Vpv/power;\n"
+"        step  = STEP_MAX*slope;\n"
+"        if (step > STEP_MAX)  step = STEP_MAX;\n"
+"        if (step < DeltaVref) step = DeltaVref;\n"
+"    }\n"
+"\n"
+"    Vref = Vref + dir*step;\n"
+"\n"
+"    // Limits: stop at the border and search the other way\n"
+"    if (Vref > VREF_MAX) { Vref = VREF_MAX; dir = -1; }\n"
+"    if (Vref < VREF_MIN) { Vref = VREF_MIN; dir =  1; }\n"
+"}\n"
 "\n"
 "// Save old values\n"
 "powerOld = power;\n"
@@ -3421,7 +3463,7 @@ Plecs {
         Direction     left
       }
       Schematic {
-        Location      [174, 267; 1290, 777]
+        Location      [161, 234; 1277, 744]
         ZoomFactor    1.30957
         SliderPosition [0, 0]
         ShowBrowser   off
@@ -3554,12 +3596,12 @@ Plecs {
           }
           Parameter {
             Variable      "kp"
-            Value         "0.0857"
+            Value         "0.1985"
             Show          off
           }
           Parameter {
             Variable      "ki"
-            Value         "217.6"
+            Value         "1175.5"
             Show          off
           }
           Parameter {
@@ -3599,7 +3641,7 @@ Plecs {
           }
           Parameter {
             Variable      "up_limit"
-            Value         "20"
+            Value         "0"
             Show          off
           }
           Parameter {
@@ -3609,7 +3651,7 @@ Plecs {
           }
           Parameter {
             Variable      "aw_method"
-            Value         "3"
+            Value         "2"
             Show          off
           }
           Parameter {
@@ -3856,7 +3898,7 @@ Plecs {
           Type          Reference
           SrcComponent  "Components/Control/Continuous/Continuous PID\\nContro"
 "ller"
-          Name          "V Controller1"
+          Name          "I Controller"
           Show          on
           Position      [635, 100]
           Direction     up
@@ -4061,19 +4103,96 @@ Plecs {
           Type          Constant
           Name          "Constant"
           Show          on
-          Position      [70, 100]
+          Position      [75, 100]
           Direction     right
           Flipped       off
           LabelPosition south
           Frame         [-10, -10; 10, 10]
           Parameter {
             Variable      "Value"
-            Value         "550"
+            Value         "590"
             Show          off
           }
           Parameter {
             Variable      "DataType"
             Value         "10"
+            Show          off
+          }
+        }
+        Component {
+          Type          Scope
+          Name          "Scope3"
+          Show          on
+          Position      [735, 150]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Frame         [-15, -15; 15, 15]
+          Location      [448, 216; 798, 447]
+          State         "AAAA/wAAAAD9AAAAAgAAAAEAAAAAAAAAAPwCAAAAA/sAAAAQAFoAb"
+"wBvAG0AQQByAGUAYQAAAAAA/////wAAADAA////+wAAABQAUwBhAHYAZQBkAFYAaQBlAHcAcwAAAA"
+"AA/////wAAAGIA////+wAAAAwAVAByAGEAYwBlAHMAAAAAAP////8AAABiAP///wAAAAMAAAAAAAA"
+"AAPwBAAAAAfsAAAAUAEQAYQB0AGEAVwBpAGQAZwBlAHQAAAAAAP////8AAABEAP///wAAAV4AAADI"
+"AAAABAAAAAQAAAAIAAAACPwAAAABAAAAAgAAAAEAAAAOAFQAbwBvAGwAQgBhAHIBAAAAAP////8AA"
+"AAAAAAAAA=="
+          SavedViews    "AAAAAgAAAAA="
+          HeaderState   "{\"DefaultSecSize\":0,\"FirstSecSize\":121,\"Labels\""
+":[],\"VisualIdxs\":[]}"
+          PlotPalettes  "AAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          Axes          "1"
+          TimeRange     "0.0"
+          ScrollingMode "1"
+          SingleTimeAxis "1"
+          Open          "0"
+          Ts            "-1"
+          SampleLimit   "0"
+          XAxisLabel    "Time / s"
+          ShowLegend    "1"
+          Axis {
+            Name          ""
+            AutoScale     1
+            MinValue      0
+            MaxValue      1
+            Signals       {}
+            SignalTypes   [ ]
+            Untangle      0
+            KeepBaseline  off
+            BaselineValue 0
+          }
+          Fourier {
+            SingleXAxis       on
+            AxisLabel         "Frequency / Hz"
+            Scaling           0
+            PhaseDisplay      0
+            ShowFourierLegend off
+            Axis {
+              Name          ""
+              AutoScale     1
+              MinValue      0
+              MaxValue      1
+              Signals       {}
+              Untangle      0
+              KeepBaseline  off
+              BaselineValue 0
+            }
+          }
+        }
+        Component {
+          Type          Saturation
+          Name          "Saturation"
+          Show          on
+          Position      [360, 100]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "UpperLimit"
+            Value         "0"
+            Show          off
+          }
+          Parameter {
+            Variable      "LowerLimit"
+            Value         "-25"
             Show          off
           }
         }
@@ -4091,13 +4210,6 @@ Plecs {
           Points        [140, 235]
           DstComponent  "Sum"
           DstTerminal   3
-        }
-        Connection {
-          Type          Signal
-          SrcComponent  "V Controller1"
-          SrcTerminal   2
-          DstComponent  "D"
-          DstTerminal   1
         }
         Connection {
           Type          Signal
@@ -4120,7 +4232,7 @@ Plecs {
           SrcTerminal   1
           Points        [570, 100]
           Branch {
-            DstComponent  "V Controller1"
+            DstComponent  "I Controller"
             DstTerminal   1
           }
           Branch {
@@ -4138,7 +4250,28 @@ Plecs {
         }
         Connection {
           Type          Signal
+          SrcComponent  "I Controller"
+          SrcTerminal   2
+          Points        [705, 100]
+          Branch {
+            DstComponent  "D"
+            DstTerminal   1
+          }
+          Branch {
+            DstComponent  "Scope3"
+            DstTerminal   1
+          }
+        }
+        Connection {
+          Type          Signal
           SrcComponent  "V Controller"
+          SrcTerminal   2
+          DstComponent  "Saturation"
+          DstTerminal   1
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "Saturation"
           SrcTerminal   2
           Points        [455, 100]
           Branch {
@@ -4171,7 +4304,7 @@ Plecs {
       }
       Parameter {
         Variable      "v_init"
-        Value         "0"
+        Value         "550"
         Show          off
       }
     }
@@ -5086,6 +5219,424 @@ Plecs {
         }
       }
     }
+    Component {
+      Type          Ammeter
+      Name          "Ipv meas1"
+      Show          on
+      Position      [855, 215]
+      Direction     down
+      Flipped       on
+      LabelPosition east
+    }
+    Component {
+      Type          From
+      Name          "From16"
+      Show          off
+      Position      [500, 85]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "I_pv"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          From
+      Name          "From17"
+      Show          off
+      Position      [500, 55]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "iL"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          From
+      Name          "From18"
+      Show          off
+      Position      [500, 115]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "ic"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          Scope
+      Name          "Scope3"
+      Show          on
+      Position      [625, 100]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Frame         [-15, -60; 15, 60]
+      Location      [0, 24; 1536, 892]
+      State         "AAAA/wAAAAD9AAAAAgAAAAEAAAAAAAAAAPwCAAAAA/sAAAAQAFoAbwBvA"
+"G0AQQByAGUAYQAAAAAA/////wAAAKgA////+wAAABQAUwBhAHYAZQBkAFYAaQBlAHcAcwAAAAAA//"
+"///wAAAGIA////+wAAAAwAVAByAGEAYwBlAHMAAAAAAP////8AAABiAP///wAAAAMAAAAAAAAAAPw"
+"BAAAAAfsAAAAUAEQAYQB0AGEAVwBpAGQAZwBlAHQAAAAAAP////8AAABEAP///wAABgAAAANFAAAA"
+"BAAAAAQAAAAIAAAACPwAAAABAAAAAgAAAAEAAAAOAFQAbwBvAGwAQgBhAHIBAAAAAP////8AAAAAA"
+"AAAAA=="
+      SavedViews    "AAAAAgAAAAA="
+      HeaderState   "{\"DefaultSecSize\":0,\"FirstSecSize\":204,\"Labels\":[],"
+"\"VisualIdxs\":[]}"
+      PlotPalettes  "AAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      Axes          "4"
+      TimeRange     "0"
+      ScrollingMode "1"
+      SingleTimeAxis "1"
+      Open          "0"
+      Ts            "-1"
+      SampleLimit   "0"
+      XAxisLabel    "Time / s"
+      ShowLegend    "1"
+      Axis {
+        Name          ""
+        AutoScale     1
+        MinValue      0
+        MaxValue      1
+        Signals       {}
+        SignalTypes   [ ]
+        Untangle      0
+        KeepBaseline  off
+        BaselineValue 0
+      }
+      Axis {
+        Name          ""
+        AutoScale     1
+        MinValue      0
+        MaxValue      1
+        Signals       {}
+        SignalTypes   [ ]
+        Untangle      0
+        KeepBaseline  off
+        BaselineValue 0
+      }
+      Axis {
+        Name          ""
+        AutoScale     1
+        MinValue      0
+        MaxValue      1
+        Signals       {}
+        SignalTypes   [ ]
+        Untangle      0
+        KeepBaseline  off
+        BaselineValue 0
+      }
+      Axis {
+        Name          ""
+        AutoScale     1
+        MinValue      0
+        MaxValue      1
+        Signals       {}
+        SignalTypes   [ ]
+        Untangle      0
+        KeepBaseline  off
+        BaselineValue 0
+      }
+      Fourier {
+        SingleXAxis       on
+        AxisLabel         "Frequency / Hz"
+        Scaling           0
+        PhaseDisplay      0
+        ShowFourierLegend off
+        Axis {
+          Name          ""
+          AutoScale     1
+          MinValue      0
+          MaxValue      1
+          Signals       {}
+          Untangle      0
+          KeepBaseline  off
+          BaselineValue 0
+        }
+        Axis {
+          Name          ""
+          AutoScale     1
+          MinValue      0
+          MaxValue      1
+          Signals       {}
+          Untangle      0
+          KeepBaseline  off
+          BaselineValue 0
+        }
+        Axis {
+          Name          ""
+          AutoScale     1
+          MinValue      0
+          MaxValue      1
+          Signals       {}
+          Untangle      0
+          KeepBaseline  off
+          BaselineValue 0
+        }
+        Axis {
+          Name          ""
+          AutoScale     1
+          MinValue      0
+          MaxValue      1
+          Signals       {}
+          Untangle      0
+          KeepBaseline  off
+          BaselineValue 0
+        }
+      }
+    }
+    Component {
+      Type          Goto
+      Name          "Goto9"
+      Show          off
+      Position      [825, 215]
+      Direction     left
+      Flipped       off
+      LabelPosition north
+      Parameter {
+        Variable      "Tag"
+        Value         "ic"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          Step
+      Name          "Normalized Irradiance1"
+      Show          on
+      Position      [645, 315]
+      Direction     left
+      Flipped       off
+      LabelPosition north
+      Parameter {
+        Variable      "Time"
+        Value         "0.3"
+        Show          off
+      }
+      Parameter {
+        Variable      "Before"
+        Value         "0"
+        Show          off
+      }
+      Parameter {
+        Variable      "After"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "DataType"
+        Value         "10"
+        Show          off
+      }
+    }
+    Component {
+      Type          Ammeter
+      Name          "Ipv meas2"
+      Show          on
+      Position      [670, 210]
+      Direction     down
+      Flipped       on
+      LabelPosition east
+    }
+    Component {
+      Type          Goto
+      Name          "Goto10"
+      Show          off
+      Position      [645, 210]
+      Direction     left
+      Flipped       off
+      LabelPosition north
+      Parameter {
+        Variable      "Tag"
+        Value         "iks"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "3"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          From
+      Name          "From19"
+      Show          off
+      Position      [500, 145]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "ic"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          Resistor
+      Name          "R1"
+      Show          on
+      Position      [670, 305]
+      Direction     up
+      Flipped       off
+      LabelPosition east
+      Parameter {
+        Variable      "R"
+        Value         "0.05"
+        Show          off
+      }
+    }
+    Component {
+      Type          Switch
+      Name          "S3"
+      Show          on
+      Position      [670, 255]
+      Direction     down
+      Flipped       off
+      LabelPosition east
+      Parameter {
+        Variable      "s_init"
+        Value         "0"
+        Show          off
+      }
+      Parameter {
+        Variable      "SwitchModel"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "f_grid"
+        Value         "0"
+        Show          off
+      }
+    }
     Connection {
       Type          Signal
       SrcComponent  "Sub"
@@ -5169,14 +5720,21 @@ Plecs {
             DstTerminal   2
           }
           Branch {
-            Points        [610, 340]
+            Points        [670, 340]
             Branch {
-              Points        [550, 340]
-              DstComponent  "PV_Villalva"
-              DstTerminal   2
+              Points        [610, 340]
+              Branch {
+                Points        [550, 340]
+                DstComponent  "PV_Villalva"
+                DstTerminal   2
+              }
+              Branch {
+                DstComponent  "PV_Villalva1"
+                DstTerminal   2
+              }
             }
             Branch {
-              DstComponent  "PV_Villalva1"
+              DstComponent  "R1"
               DstTerminal   2
             }
           }
@@ -5242,7 +5800,7 @@ Plecs {
       Branch {
         Points        [855, 185]
         Branch {
-          DstComponent  "C"
+          DstComponent  "Ipv meas1"
           DstTerminal   1
         }
         Branch {
@@ -5478,8 +6036,15 @@ Plecs {
         DstTerminal   2
       }
       Branch {
-        DstComponent  "Ipv meas"
-        DstTerminal   1
+        Points        [670, 185]
+        Branch {
+          DstComponent  "Ipv meas"
+          DstTerminal   1
+        }
+        Branch {
+          DstComponent  "Ipv meas2"
+          DstTerminal   1
+        }
       }
     }
     Connection {
@@ -5503,6 +6068,77 @@ Plecs {
         DstComponent  "Scope2"
         DstTerminal   1
       }
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Ipv meas1"
+      SrcTerminal   2
+      DstComponent  "C"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Ipv meas1"
+      SrcTerminal   3
+      DstComponent  "Goto9"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "From17"
+      SrcTerminal   1
+      DstComponent  "Scope3"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "From16"
+      SrcTerminal   1
+      DstComponent  "Scope3"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "From18"
+      SrcTerminal   1
+      DstComponent  "Scope3"
+      DstTerminal   3
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Ipv meas2"
+      SrcTerminal   3
+      DstComponent  "Goto10"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "From19"
+      SrcTerminal   1
+      DstComponent  "Scope3"
+      DstTerminal   4
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "R1"
+      SrcTerminal   1
+      DstComponent  "S3"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "S3"
+      SrcTerminal   2
+      DstComponent  "Ipv meas2"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Normalized Irradiance1"
+      SrcTerminal   1
+      Points        [625, 255]
+      DstComponent  "S3"
+      DstTerminal   3
     }
     Annotation {
       Name          "<html><body>\n<p><span style=\" font-size:12px;\">PV </sp"
